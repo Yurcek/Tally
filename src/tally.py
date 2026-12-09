@@ -72,6 +72,7 @@ SINGLE_INSTANCE_PORT = 47831
 SINGLE_INSTANCE_MUTEX = "Tally.SingleInstance"  # checked by the installer (installer/Tally.iss)
 REFRESH_MS = 60_000
 UPDATE_CHECK_MS = 6 * 3600 * 1000
+UPDATE_CLEANUP_DELAY_MS = 60_000
 HTTP_TIMEOUT_S = 30
 SPARK_DAYS = 14
 
@@ -532,6 +533,15 @@ def download_update(info):
     return target
 
 
+def clean_updates():
+    """Delete installers left by earlier updates; one still running stays until the next start."""
+    for path in UPDATE_DIR.glob("*"):
+        try:
+            path.unlink()
+        except OSError:
+            pass
+
+
 def run_installer(path):
     """Start the installer outside the Claude app's sandbox, so it updates the real install folder.
 
@@ -592,6 +602,8 @@ class Widget:
         self._round_corners()
         if not demo:
             self.refresh()
+            # Later than start-up: after an update, the installer that restarted Tally may still be exiting.
+            self.root.after(UPDATE_CLEANUP_DELAY_MS, clean_updates)
             if FROZEN and self.cfg["check_updates"]:
                 self.root.after(5000, self.check_updates)
 

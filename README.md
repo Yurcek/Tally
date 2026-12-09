@@ -9,7 +9,7 @@ A small always-on-top widget for Windows that prices every Claude Code response 
 
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows11&logoColor=white)](#install)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![8 languages](https://img.shields.io/badge/languages-8-3DDC97)](#languages)
+[![8 languages](https://img.shields.io/badge/languages-8-3DDC97?logo=googletranslate&logoColor=white)](#languages)
 [![MIT license](https://img.shields.io/badge/license-MIT-30D158)](LICENSE)
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/yurcek)
 
@@ -120,6 +120,7 @@ Everything stays on your PC, in `%UserProfile%\.tally`:
 | `backups/ledger-YYYY-MM.json` | One copy per month, refreshed daily during that month. |
 | `scan-state.json` | What has already been read. Rebuilt automatically if it goes missing, without counting twice. |
 | `config.json` | Position, plan, language, settings. |
+| `updates/` | The installer of an update while it's being installed; deleted a minute after Tally restarts. |
 
 If `ledger.json` gets damaged or deleted, Tally starts again from the latest backup and adds what's still in
 Claude Code's transcripts.
