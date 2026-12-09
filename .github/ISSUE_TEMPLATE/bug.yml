@@ -1,0 +1,30 @@
+name: Bug report
+description: Something doesn't work or a number looks wrong.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what Tally showed. A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Tally version
+      description: Right-click the widget, the version is in the "Tally x.y.z on GitHub" item.
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "e.g. Windows 11 24H2"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: >
+        Please don't paste transcripts or your ~/.tally files: they can contain your code and prompts.
+        If a model shows "estimated price", tell us its name.

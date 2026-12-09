@@ -1,0 +1,45 @@
+# Runs the checks and builds a test installer on every push and pull request.
+# The installer is attached to the run as an artifact (not published anywhere).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Check the history logic
+        run: python tests/test_ledger.py
+
+      - name: Check the translations
+        run: python tools/check_translations.py
+
+      - name: Install the build tools
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements-build.txt
+          choco install innosetup -y --no-progress
+
+      - name: Build the installer
+        shell: pwsh
+        run: ./installer/build.ps1 -Version 0.0.${{ github.run_number }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tally-Setup-test
+          path: publish/installer/Tally-Setup-*.exe
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,2 @@
+# Only needed to build the exe; Tally itself uses the Python standard library.
+pyinstaller==6.22.3

@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tally: what your Claude Code usage would cost on the API</title>
+  <meta name="description" content="Free, open-source widget for Windows 10 and 11. Tally reads Claude Code's local history and shows what the same usage would cost at API list prices, next to what you pay for your plan." />
+  <meta name="theme-color" content="#0b0d11" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="images/icon-256.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Tally: what your Claude Code usage would cost on the API" />
+  <meta property="og:description" content="An always-on-top Windows widget that prices your Claude Code usage at API list prices. Free and open source." />
+  <meta property="og:url" content="https://yurcek.github.io/Tally/" />
+  <meta property="og:image" content="https://yurcek.github.io/Tally/images/social-preview.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://yurcek.github.io/Tally/images/social-preview.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&amp;display=swap" />
+  <style>
+    :root {
+      --ink: #0b0d11;
+      --ink-2: #111318;
+      --card: #171a21;
+      --line: #262a33;
+      --text: #f2f4f7;
+      --text-2: #b9c0cc;
+      --muted: #8b93a1;
+      --mint: #3ddc97;
+      --mint-dim: #1f6b4c;
+      --warn: #ffb547;
+      --radius: 18px;
+      --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      --font-display: "Outfit", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font); color: var(--text); line-height: 1.55; -webkit-font-smoothing: antialiased;
+      background:
+        radial-gradient(800px 520px at 85% -160px, rgba(61, 220, 151, 0.16), transparent 70%),
+        linear-gradient(180deg, var(--ink-2) 0%, var(--ink) 600px);
+      background-color: var(--ink);
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+    }
+    a { color: inherit; }
+    img { display: block; max-width: 100%; height: auto; }
+    code { font-family: var(--mono); font-size: 0.92em; color: var(--text); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+    .wrap { width: min(1080px, 100% - 40px); margin: 0 auto; }
+
+    /* top bar */
+    header { padding: 20px 0; }
+    header .wrap { display: flex; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 600; font-size: 22px; text-decoration: none; }
+    .brand svg { width: 36px; height: 36px; border-radius: 9px; box-shadow: 0 0 0 1px var(--line); }
+    .gh { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-2); text-decoration: none; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; }
+    .gh:hover { color: var(--text); border-color: #3a404c; }
+    .gh svg { width: 16px; height: 16px; }
+
+    /* hero */
+    .hero { padding: 40px 0 0; text-align: center; }
+    .eyebrow { display: inline-block; font-size: 13px; letter-spacing: 0.04em; color: var(--mint); background: rgba(61, 220, 151, 0.08); border: 1px solid rgba(61, 220, 151, 0.3); padding: 6px 14px; border-radius: 999px; margin-bottom: 22px; }
+    h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(36px, 6.6vw, 64px); line-height: 1.06; letter-spacing: -0.02em; max-width: 17ch; margin: 0 auto; text-wrap: balance; }
+    h1 em { font-style: normal; color: var(--mint); }
+    .lead { margin: 20px auto 0; max-width: 36em; font-size: clamp(17px, 2.2vw, 19px); color: var(--text-2); }
+
+    /* call to action */
+    .cta { margin: 32px auto 0; max-width: 600px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 58px; padding: 14px 22px; border-radius: 14px; font: 600 17px/1.2 var(--font); text-decoration: none; transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; }
+    .btn:focus-visible, .gh:focus-visible, .brand:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
+    .btn-primary { background: var(--mint); color: var(--ink); box-shadow: 0 10px 30px rgba(61, 220, 151, 0.22); }
+    .btn-primary:hover { transform: translateY(-1px); background: #52e3a5; box-shadow: 0 14px 36px rgba(61, 220, 151, 0.3); }
+    .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--line); }
+    .btn-ghost:hover { background: #1d2129; border-color: #3a404c; }
+    .btn svg { width: 22px; height: 22px; flex: none; }
+    .meta { margin-top: 14px; font-size: 14px; color: var(--muted); text-align: center; }
+
+    /* product shot: the history window and the widget, side by side like on a desktop */
+    .stage { margin: 48px auto 0; max-width: 1040px; padding: 40px; display: grid; grid-template-columns: 650fr 320fr; gap: 28px; align-items: end; border-radius: 22px; border: 1px solid var(--line); background: radial-gradient(500px 300px at 82% 30%, rgba(61, 220, 151, 0.12), transparent 70%), linear-gradient(160deg, #141720, #0d0f14); }
+    .stage .win { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6); background: var(--ink-2); }
+    .stage .history { margin-bottom: 24px; }
+    .stage .widget img, .stage .history img { width: 100%; }
+
+    /* sections */
+    section { padding: 88px 0 0; scroll-margin-top: 20px; }
+    .kicker { display: block; text-align: center; font: 600 13px/1 var(--font); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mint); margin-bottom: 12px; }
+    h2.sec { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 4.5vw, 40px); line-height: 1.15; letter-spacing: -0.015em; text-align: center; text-wrap: balance; }
+    .sub { text-align: center; color: var(--text-2); margin: 12px auto 0; max-width: 38em; }
+
+    /* widget split */
+    .split { margin-top: 40px; display: grid; gap: 40px; align-items: center; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); justify-content: center; }
+    .split .win { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); justify-self: center; max-width: 320px; }
+    .list { display: grid; gap: 4px; list-style: none; }
+    .list li { display: grid; grid-template-columns: 22px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .list li:last-child { border-bottom: 0; }
+    .list svg { width: 22px; height: 22px; color: var(--mint); margin-top: 1px; }
+    .list b { display: block; font-weight: 600; }
+    .list span { color: var(--text-2); font-size: 15px; }
+
+    /* screenshot cards */
+    .cards { margin-top: 40px; display: grid; gap: 18px; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+    .card .pic { display: grid; place-items: center; padding: 28px 20px; background: linear-gradient(160deg, #141720, #0d0f14); border-bottom: 1px solid var(--line); flex: 1; }
+    .card .pic img { border-radius: 8px; border: 1px solid var(--line); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); }
+    .card .txt { padding: 18px 20px 22px; }
+    .card h3, .fact h3 { font-size: 18px; font-weight: 600; }
+    .card p { margin-top: 6px; color: var(--text-2); font-size: 15px; }
+
+    /* facts */
+    .facts { margin-top: 40px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+    .fact { padding: 20px 22px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+    .fact .tick { display: block; width: 30px; height: 18px; margin-bottom: 12px; color: var(--mint); }
+    .fact p { margin-top: 6px; color: var(--text-2); font-size: 15px; }
+
+    /* languages */
+    .langs { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 22px 0 0; }
+    .langs li { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 14px; }
+    .prose p { color: var(--text-2); }
+    .prose p + p { margin-top: 12px; }
+    .prose a, .fine a, .note a { color: var(--mint); text-underline-offset: 3px; }
+
+    /* privacy + install */
+    .two { margin-top: 40px; display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 26px 28px; }
+    .panel h3 { font-family: var(--font-display); font-size: 22px; font-weight: 600; margin-bottom: 14px; }
+    .panel ul, .panel ol { display: grid; gap: 12px; padding-left: 20px; color: var(--text-2); font-size: 15px; }
+    .panel li::marker { color: var(--mint); font-weight: 600; }
+    .panel b { color: var(--text); font-weight: 600; }
+
+    .note { margin: 18px auto 0; display: flex; gap: 14px; padding: 18px 20px; border-radius: 14px; background: rgba(255, 181, 71, 0.07); border: 1px solid rgba(255, 181, 71, 0.32); font-size: 15px; color: var(--text-2); }
+    .note svg { width: 22px; height: 22px; color: var(--warn); flex: none; margin-top: 2px; }
+    .note b { color: var(--text); }
+    .fine { margin: 18px auto 0; font-size: 14px; color: var(--muted); text-align: center; max-width: 52em; }
+
+    /* support */
+    .support { margin-top: 40px; display: grid; gap: 24px; align-items: center; grid-template-columns: auto 1fr auto; padding: 28px; border-radius: 22px; border: 1px solid var(--line); background: radial-gradient(420px 220px at 0% 0%, rgba(61, 220, 151, 0.1), transparent 70%), var(--card); }
+    .cup { width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; background: var(--ink-2); border: 1px solid var(--line); color: var(--mint); }
+    .cup svg { width: 32px; height: 32px; }
+    .support h3 { font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+    .support p { color: var(--text-2); margin-top: 4px; font-size: 15px; }
+    .support .acts { display: grid; gap: 10px; min-width: 230px; }
+    .support .btn { min-height: 50px; font-size: 16px; }
+
+    .final { text-align: center; padding: 96px 0 40px; }
+    .final img { margin: 0 auto 22px; width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 0 0 1px var(--line); }
+
+    footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
+    footer a { color: var(--text-2); text-decoration: none; }
+    footer a:hover { color: var(--text); text-decoration: underline; }
+    footer .right { flex-basis: 100%; }
+
+    @media (max-width: 760px) {
+      .stage { padding: 20px 16px; display: flex; flex-direction: column-reverse; gap: 20px; align-items: center; }
+      .stage .history { margin: 0; }
+      .stage .widget { width: min(320px, 100%); }
+      .split, .cards { grid-template-columns: minmax(0, 1fr); }
+      .support { grid-template-columns: minmax(0, 1fr); text-align: center; justify-items: center; }
+      .support .acts { width: 100%; min-width: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="Tally home">
+        <svg viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="60" fill="#111318" /><g stroke-width="18" stroke-linecap="round"><path d="M74 62v132M106 62v132M138 62v132M170 62v132" stroke="#3DDC97" /><path d="M50 170L206 86" stroke="#F2F4F7" /></g></svg>
+        Tally
+      </a>
+      <a class="gh" href="https://github.com/Yurcek/Tally">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" /></svg>
+        Source code
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero wrap">
+      <span class="eyebrow">Free · Open source · Windows 10 and 11</span>
+      <h1>What your Claude Code usage would cost <em>on the API.</em></h1>
+      <p class="lead">Tally is a small always-on-top widget that reads Claude Code's local history and prices every response at the official API list prices. On a Pro, Max or Team plan, you see what the same work would cost pay-as-you-go.</p>
+
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/Yurcek/Tally/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14" /></svg>
+          Download for Windows
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/Yurcek/Tally">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" /></svg>
+          View on GitHub
+        </a>
+      </div>
+      <p class="meta">Free · No admin rights · <a href="#install">How to install</a></p>
+
+      <div class="stage">
+        <div class="win history"><img src="images/history.png" width="650" height="254" alt="Tally's monthly history window: one row per month with the API cost, a bar, active days, top model and how many times the plan it is" /></div>
+        <div class="win widget"><img src="images/widget.png" width="320" height="344" alt="The Tally widget: $647.08 this month on a Max 5x plan at $100 a month, 6.5 times the plan, with a 14-day bar chart, today, last 30 days and total" /></div>
+      </div>
+    </div>
+
+    <section id="widget">
+      <div class="wrap">
+        <span class="kicker">The widget</span>
+        <h2 class="sec">One glance, the whole month</h2>
+        <p class="sub">Tally sits on top of your other windows and keeps the count while you work.</p>
+        <div class="split">
+          <div class="win"><img src="images/widget.png" width="320" height="344" alt="The Tally widget showing this month's API-equivalent cost and the comparison with the plan" loading="lazy" /></div>
+          <ul class="list">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" /></svg><div><b>This month, in big numbers</b><span>What your Claude Code usage would have cost on the API so far this month.</span></div></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16M8 3v18" /></svg><div><b>Compared with your plan</b><span>"6.5× your plan (+$547.08)", or how much less the API would have cost.</span></div></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-6M10 20V9M15 20v-9M20 20V4" /></svg><div><b>The last 14 days</b><span>A bar per day, plus today, the last 30 days and the total.</span></div></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6" /></svg><div><b>Top models of the month</b><span>Which models the money went to.</span></div></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg><div><b>Opens when you start coding</b><span>The installer adds a Claude Code SessionStart hook, so Tally appears with your session. Drag it anywhere and it remembers where. Starting it again brings it to the front.</span></div></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M8 9h8M8 13h8M8 17h5" /></svg><div><b>Everything on right-click</b><span>Refresh, monthly history, set your plan, always on top, language, check for updates.</span></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="history">
+      <div class="wrap">
+        <span class="kicker">Month by month</span>
+        <h2 class="sec">See how each month added up</h2>
+        <p class="sub">Tell Tally what you pay, and every month gets a clear ratio: was the plan worth it?</p>
+        <div class="cards">
+          <article class="card">
+            <div class="pic"><img src="images/history.png" width="650" height="254" alt="Monthly history: a row per month with API cost, a bar, active days, top model and ratio versus plan" loading="lazy" /></div>
+            <div class="txt"><h3>Monthly history</h3><p>A bar per month, with active days, the top model and how many times your plan it came to.</p></div>
+          </article>
+          <article class="card">
+            <div class="pic"><img src="images/plan.png" width="334" height="194" alt="The Your plan dialog with a plan name and a monthly price" loading="lazy" /></div>
+            <div class="txt"><h3>Your plan</h3><p>Enter the plan name and its monthly price. Tally does the comparison.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="wrap">
+        <span class="kicker">How it counts</span>
+        <h2 class="sec">Priced the way the API prices it</h2>
+        <p class="sub">Every response in Claude Code's history is priced with the same rules the API bills by.</p>
+        <div class="facts">
+          <div class="fact"><svg class="tick" viewBox="0 0 30 18" aria-hidden="true"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 2v14M11 2v14M17 2v14M23 2v14" /><path d="M2 13L27 5" stroke="#f2f4f7" /></g></svg><h3>Per model, per token type</h3><p>Input, output, 5-minute and 1-hour cache writes, and cache reads, each at that model's list price.</p></div>
+          <div class="fact"><svg class="tick" viewBox="0 0 30 18" aria-hidden="true"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 2v14M11 2v14M17 2v14M23 2v14" /><path d="M2 13L27 5" stroke="#f2f4f7" /></g></svg><h3>The extras too</h3><p>Fast mode, US data residency and web search are included in the price.</p></div>
+          <div class="fact"><svg class="tick" viewBox="0 0 30 18" aria-hidden="true"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 2v14M11 2v14M17 2v14M23 2v14" /><path d="M2 13L27 5" stroke="#f2f4f7" /></g></svg><h3>No double counting</h3><p>Resumed and forked sessions repeat old messages. Tally counts each one once.</p></div>
+          <div class="fact"><svg class="tick" viewBox="0 0 30 18" aria-hidden="true"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 2v14M11 2v14M17 2v14M23 2v14" /><path d="M2 13L27 5" stroke="#f2f4f7" /></g></svg><h3>Prices don't rewrite history</h3><p>Each message is priced once, at the price in force when it's counted. A later price change leaves past months as they were.</p></div>
+          <div class="fact"><svg class="tick" viewBox="0 0 30 18" aria-hidden="true"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 2v14M11 2v14M17 2v14M23 2v14" /><path d="M2 13L27 5" stroke="#f2f4f7" /></g></svg><h3>History that lasts</h3><p>Costs are saved to <code>~/.tally</code> as they happen, so they stay even after Claude Code deletes old transcripts.</p></div>
+          <div class="fact"><svg class="tick" viewBox="0 0 30 18" aria-hidden="true"><g stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 2v14M11 2v14M17 2v14M23 2v14" /><path d="M2 13L27 5" stroke="#f2f4f7" /></g></svg><h3>Monthly backups</h3><p>Tally backs up its own history every month, automatically.</p></div>
+        </div>
+        <p class="fine">Only Claude Code usage is counted, not chats on claude.ai. The numbers are estimates at list prices, not a bill.</p>
+      </div>
+    </section>
+
+    <section id="languages">
+      <div class="wrap">
+        <span class="kicker">Languages</span>
+        <h2 class="sec">Speaks your language</h2>
+        <div class="split">
+          <div class="win"><img src="images/widget-it.png" width="320" height="344" alt="The Tally widget in Italian" loading="lazy" /></div>
+          <div class="prose">
+            <p>Tally follows your Windows language, or you can pick one from the right-click menu.</p>
+            <ul class="langs" aria-label="Available languages">
+              <li lang="en">English</li><li lang="it">Italiano</li><li lang="fr">Français</li><li lang="es">Español</li><li lang="de">Deutsch</li><li lang="zh-Hans">简体中文</li><li lang="ja">日本語</li><li lang="ru">Русский</li>
+            </ul>
+            <p style="margin-top: 22px">Translations are plain JSON files. Missing yours, or found a wrong word? <a href="https://github.com/Yurcek/Tally/blob/main/TRANSLATING.md">Here's how to translate Tally</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="wrap">
+        <span class="kicker">Privacy and install</span>
+        <h2 class="sec">Stays on your PC</h2>
+        <div class="two">
+          <div class="panel" id="privacy">
+            <h3>Privacy</h3>
+            <ul>
+              <li><b>No account, no telemetry.</b> Your usage and costs never leave your PC.</li>
+              <li><b>One network request.</b> An anonymous check for the latest release on GitHub, at startup and every 6 hours. You can turn it off.</li>
+              <li><b>Updates only when you say so.</b> A new version is downloaded only after you click, and checked against GitHub's SHA-256 before it runs.</li>
+            </ul>
+          </div>
+          <div class="panel">
+            <h3>Install</h3>
+            <ol>
+              <li>Download <code>Tally-Setup-&lt;version&gt;-x64.exe</code> from the <a href="https://github.com/Yurcek/Tally/releases/latest" style="color: var(--mint)">latest release</a>.</li>
+              <li>Run it. It installs for your user only, with no admin rights, to <code>%LocalAppData%\Programs\Tally</code>.</li>
+              <li>Start a Claude Code session. Tally opens with it.</li>
+            </ol>
+            <p style="margin-top: 16px; font-size: 14px; color: var(--muted)">Windows 10 or 11, x64. Also runs on ARM PCs through emulation. To uninstall, use Windows Settings → Apps; your history stays in <code>%UserProfile%\.tally</code> unless you delete it.</p>
+          </div>
+        </div>
+        <div class="note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" /></svg>
+          <p><b>Windows may say "Windows protected your PC".</b> Tally is not code-signed yet, so SmartScreen doesn't know it. Click <b>More info</b>, then <b>Run anyway</b>. The <a href="https://github.com/Yurcek/Tally">full source</a> is on GitHub if you want to check it first.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="support">
+      <div class="wrap">
+        <div class="support">
+          <div class="cup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v5a5 5 0 01-5 5H9a5 5 0 01-5-5V9zM17 11h1.5a2.5 2.5 0 010 5H17M8 2.5v3M12 2.5v3" /></svg></div>
+          <div>
+            <h3>Buy me a coffee</h3>
+            <p>Tally is free and made in spare time. If it's useful to you, a coffee on Ko-fi or a star on GitHub keeps it going.</p>
+          </div>
+          <div class="acts">
+            <a class="btn btn-ghost" href="https://ko-fi.com/yurcek">Support on Ko-fi</a>
+            <a class="btn btn-ghost" href="https://github.com/Yurcek/Tally">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" /></svg>
+              Star on GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="final wrap">
+      <img src="images/icon-256.png" width="72" height="72" alt="" />
+      <h2 class="sec">Know what your plan is worth</h2>
+      <p class="sub">Free and open source, MIT licensed.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/Yurcek/Tally/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14" /></svg>
+          Download for Windows
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/Yurcek/Tally">View on GitHub</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 Yuri Gentili · MIT</span>
+      <a href="https://github.com/Yurcek/Tally">GitHub</a>
+      <a href="#privacy">Privacy</a>
+      <a href="https://github.com/Yurcek/Tally/blob/main/TRANSLATING.md">Translate</a>
+      <a href="https://ko-fi.com/yurcek">Support on Ko-fi</a>
+      <span class="right">Tally is an independent project, not affiliated with or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic, PBC.</span>
+    </div>
+  </footer>
+</body>
+</html>

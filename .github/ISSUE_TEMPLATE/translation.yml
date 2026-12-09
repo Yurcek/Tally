@@ -1,0 +1,46 @@
+name: Translation fix or new language
+description: Report a wrong, unclear or missing translation, or offer a new language.
+title: "[Translation] "
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping translate Tally! If you prefer to edit the text yourself, see
+        [TRANSLATING.md](https://github.com/Yurcek/Tally/blob/main/TRANSLATING.md).
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - English
+        - Italiano
+        - Français
+        - Español
+        - Deutsch
+        - 简体中文 (Simplified Chinese)
+        - 日本語 (Japanese)
+        - Русский (Russian)
+        - A new language (write it below)
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where does it appear?
+      placeholder: "e.g. the widget, right-click menu, Monthly history, Your plan, the installer"
+  - type: textarea
+    id: current
+    attributes:
+      label: What it says now
+  - type: textarea
+    id: suggested
+    attributes:
+      label: What it should say
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: A screenshot helps, but isn't required.

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+build/
+publish/
+src/_version.py
+.venv/
+venv/
