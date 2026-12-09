@@ -42,7 +42,7 @@
   "history.vs_plan": "对比套餐",
   "history.note": "自 {date} 起。用量在 Claude Code 写入记录时计入，即使 Claude 删除了旧的对话记录，这里的数据也会保留。",
 
-  "update.available": "⬆ Tally {version} 已发布 · 点击更新",
+  "update.available": "↑ Tally {version} 已发布 · 点击更新",
   "update.confirm": "要下载并安装 Tally {version} 吗？Tally 会自动重启，历史记录将保留。",
   "update.downloading": "正在下载更新…",
   "update.failed": "更新失败：{message}"

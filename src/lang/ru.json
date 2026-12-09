@@ -42,7 +42,7 @@
   "history.vs_plan": "к тарифу",
   "history.note": "С {date}. Использование учитывается по мере записи в Claude Code и сохраняется здесь, даже когда Claude удаляет старые транскрипты.",
 
-  "update.available": "⬆ Вышла версия Tally {version} · нажмите, чтобы обновить",
+  "update.available": "↑ Вышла версия Tally {version} · нажмите, чтобы обновить",
   "update.confirm": "Скачать и установить Tally {version}? Tally перезапустится автоматически, история сохранится.",
   "update.downloading": "Загрузка обновления…",
   "update.failed": "Не удалось обновить: {message}"

@@ -27,7 +27,7 @@ src/lang/
 | You see | What it means |
 | --- | --- |
 | `{plan}`, `{price}`, `{date}`… | Replaced by a value. Keep every one; you can move it within the sentence. |
-| `×`, `·`, `→`, `⚠`, `⬆`, `☕` | Symbols used in the widget. Keep them. |
+| `×`, `·`, `→`, `⚠`, `↑`, `☕` | Symbols used in the widget. Keep them. |
 | Keys starting with `_` | Notes, ignored by the app. |
 
 Keep the tone short and plain, like Windows itself. Text marked `widget.*` sits in a narrow window: aim for

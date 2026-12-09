@@ -42,7 +42,7 @@
   "history.vs_plan": "vs. Abo",
   "history.note": "Seit {date}. Die Nutzung wird gezählt, während Claude Code sie aufzeichnet, und bleibt hier erhalten, auch wenn Claude alte Transkripte löscht.",
 
-  "update.available": "⬆ Tally {version} ist da · zum Aktualisieren klicken",
+  "update.available": "↑ Tally {version} ist da · zum Aktualisieren klicken",
   "update.confirm": "Tally {version} herunterladen und installieren? Tally startet von selbst neu, Ihr Verlauf bleibt erhalten.",
   "update.downloading": "Update wird heruntergeladen…",
   "update.failed": "Das Update ist fehlgeschlagen: {message}"

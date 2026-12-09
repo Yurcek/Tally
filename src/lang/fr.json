@@ -42,7 +42,7 @@
   "history.vs_plan": "vs forfait",
   "history.note": "Depuis le {date}. L'utilisation est comptée au fur et à mesure que Claude Code l'enregistre et reste ici même après la suppression des anciennes transcriptions par Claude.",
 
-  "update.available": "⬆ Tally {version} est disponible · cliquez pour mettre à jour",
+  "update.available": "↑ Tally {version} est disponible · cliquez pour mettre à jour",
   "update.confirm": "Télécharger et installer Tally {version} ? Tally redémarre tout seul, votre historique est conservé.",
   "update.downloading": "Téléchargement de la mise à jour…",
   "update.failed": "La mise à jour a échoué : {message}"

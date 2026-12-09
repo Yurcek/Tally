@@ -682,12 +682,25 @@ class Widget:
 
     def _place(self):
         self.root.update_idletasks()
-        sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
         w, h = self.root.winfo_reqwidth(), self.root.winfo_reqheight()
-        x = self.cfg["x"] if self.cfg["x"] is not None else sw - w - self.px(24)
+        x = self.cfg["x"] if self.cfg["x"] is not None else self.root.winfo_screenwidth() - w - self.px(24)
         y = self.cfg["y"] if self.cfg["y"] is not None else self.px(60)
-        x, y = min(max(0, x), sw - w), min(max(0, y), sh - h)  # keep it on screen
+        left, top, width, height = self._desktop()
+        # Keep it on the desktop, which spans every monitor and can start at negative coordinates.
+        x = min(max(left, x), left + width - w)
+        y = min(max(top, y), top + height - h)
         self.root.geometry(f"+{x}+{y}")
+
+    def _desktop(self):
+        """Bounds of the virtual desktop (all monitors); the primary screen where that isn't available."""
+        try:
+            metric = ctypes.windll.user32.GetSystemMetrics
+            bounds = metric(76), metric(77), metric(78), metric(79)  # SM_X/Y/CX/CYVIRTUALSCREEN
+            if bounds[2] > 0 and bounds[3] > 0:
+                return bounds
+        except (AttributeError, OSError):
+            pass
+        return 0, 0, self.root.winfo_screenwidth(), self.root.winfo_screenheight()
 
     @staticmethod
     def _dwm(window, attribute, value):

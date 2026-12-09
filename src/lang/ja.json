@@ -42,7 +42,7 @@
   "history.vs_plan": "プラン比",
   "history.note": "{date} 以降。使用量は Claude Code が記録した時点でカウントされ、Claude が古いトランスクリプトを削除した後もここに残ります。",
 
-  "update.available": "⬆ Tally {version} が公開されました · クリックして更新",
+  "update.available": "↑ Tally {version} が公開されました · クリックして更新",
   "update.confirm": "Tally {version} をダウンロードしてインストールしますか？Tally は自動的に再起動し、履歴はそのまま残ります。",
   "update.downloading": "更新をダウンロードしています…",
   "update.failed": "更新できませんでした: {message}"

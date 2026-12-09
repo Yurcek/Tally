@@ -42,7 +42,7 @@
   "history.vs_plan": "vs. plan",
   "history.note": "Desde el {date}. El uso se cuenta a medida que Claude Code lo registra y se conserva aquí aunque Claude borre las transcripciones antiguas.",
 
-  "update.available": "⬆ Ya está disponible Tally {version} · haz clic para actualizar",
+  "update.available": "↑ Ya está disponible Tally {version} · haz clic para actualizar",
   "update.confirm": "¿Descargar e instalar Tally {version}? Tally se reinicia solo y tu historial se conserva.",
   "update.downloading": "Descargando la actualización…",
   "update.failed": "No se pudo actualizar: {message}"

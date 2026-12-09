@@ -43,7 +43,7 @@
   "history.vs_plan": "vs plan",
   "history.note": "Since {date}. Usage is counted as Claude Code writes it and stays here even after Claude deletes old transcripts.",
 
-  "update.available": "⬆ Tally {version} is out · click to update",
+  "update.available": "↑ Tally {version} is out · click to update",
   "update.confirm": "Download and install Tally {version}? Tally restarts by itself, your history stays.",
   "update.downloading": "Downloading the update…",
   "update.failed": "The update didn't work: {message}"
